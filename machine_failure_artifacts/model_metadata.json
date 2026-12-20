@@ -1,0 +1,88 @@
+{
+  "project": "Machine Failure Early Warning",
+  "selected_model": "Random Forest",
+  "selected_version": "Default",
+  "uses_engineered_features": true,
+  "features": [
+    "Type",
+    "Air_temperature",
+    "Process_temperature",
+    "Rotational_speed",
+    "Torque",
+    "Tool_wear"
+  ],
+  "engineered_features": [
+    "Temp_diff",
+    "Power",
+    "Wear_x_Torque"
+  ],
+  "transformed_feature_names": [
+    "Air_temperature",
+    "Process_temperature",
+    "Rotational_speed",
+    "Torque",
+    "Tool_wear",
+    "Temp_diff",
+    "Power",
+    "Wear_x_Torque",
+    "Type_H",
+    "Type_L",
+    "Type_M"
+  ],
+  "categories": {
+    "Type": [
+      "H",
+      "L",
+      "M"
+    ]
+  },
+  "training_ranges": {
+    "Air_temperature": [
+      295.3,
+      304.5
+    ],
+    "Process_temperature": [
+      305.7,
+      313.8
+    ],
+    "Rotational_speed": [
+      1168.0,
+      2886.0
+    ],
+    "Torque": [
+      3.8,
+      76.6
+    ],
+    "Tool_wear": [
+      0.0,
+      253.0
+    ]
+  },
+  "temp_diff_range": [
+    7.599999999999966,
+    12.100000000000023
+  ],
+  "decision_threshold": 0.5,
+  "target": "Machine_failure",
+  "test_metrics": {
+    "Accuracy": 0.9939849624060151,
+    "Precision": 0.95,
+    "Recall": 0.8636363636363636,
+    "F1": 0.9047619047619048,
+    "ROC_AUC": 0.9866079142906514,
+    "PR_AUC": 0.9329139669338742,
+    "Brier": 0.005630375939849624
+  },
+  "calibration": {
+    "brier_oof": 0.006577199799448483,
+    "brier_test": 0.005630375939849624,
+    "scores_are_calibrated_probabilities": false
+  },
+  "dataset": "UCI AI4I 2020 Predictive Maintenance Dataset (CC BY 4.0), https://doi.org/10.24432/C5HS5C",
+  "dataset_note": "Synthetic benchmark data; not validated industrial telemetry.",
+  "versions": {
+    "scikit-learn": "1.6.1",
+    "shap": "0.54.1",
+    "joblib": "1.6.0"
+  }
+}

@@ -1,0 +1,7 @@
+# Extra dependencies to re-run the training notebook.
+-r requirements.txt
+matplotlib==3.11.2
+seaborn==0.13.2
+statsmodels==0.15.0
+ucimlrepo==0.0.7
+notebook
