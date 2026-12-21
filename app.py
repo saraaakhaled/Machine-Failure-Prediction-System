@@ -9,17 +9,16 @@ import plotly.graph_objects as go
 import shap
 import streamlit as st
 
-# Required before loading the saved pipeline
-import features  # noqa: F401
+import features  # Required to load the saved pipeline
 from features import RAW_FEATURES
 
 
 # =========================================================
-# PAGE CONFIGURATION
+# PAGE CONFIG
 # =========================================================
 
 st.set_page_config(
-    page_title="Machine Failure Prediction System",
+    page_title="Machine Failure Prediction",
     page_icon="🏭",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -41,7 +40,7 @@ FRIENDLY_NAMES = {
     "Tool_wear": "Tool Wear",
     "Temp_diff": "Temperature Difference",
     "Power": "Mechanical Power",
-    "Wear_x_Torque": "Tool Wear × Torque",
+    "Wear_x_Torque": "Wear × Torque",
     "Type": "Product Type",
 }
 
@@ -55,7 +54,7 @@ UNITS = {
 
 
 # =========================================================
-# CUSTOM CSS
+# CUSTOM DESIGN
 # =========================================================
 
 st.markdown(
@@ -66,8 +65,9 @@ st.markdown(
     .stApp {
         background:
         radial-gradient(circle at 80% 0%, rgba(20,105,190,.20), transparent 28%),
-        linear-gradient(135deg, #050d1c 0%, #08172e 52%, #071126 100%);
+        linear-gradient(135deg, #050d1c, #08172e 55%, #071126);
         color: #f4f8ff;
+        font-family: 'Inter', sans-serif;
     }
 
     [data-testid="stSidebar"] {
@@ -76,30 +76,21 @@ st.markdown(
     }
 
     .block-container {
-        padding-top: 1.4rem;
+        max-width: 1450px;
+        padding-top: 1.5rem;
         padding-bottom: 3rem;
-        max-width: 1500px;
     }
 
-    h1, h2, h3 {
-        color: #f5f9ff !important;
-    }
-
-    p, label {
-        color: #dce8fa;
+    h1, h2, h3, p, label {
+        color: #f4f8ff;
     }
 
     .hero {
-        padding: 28px;
+        padding: 30px;
         margin-bottom: 25px;
         border-radius: 22px;
         border: 1px solid rgba(52,177,255,.38);
-        background: linear-gradient(
-            105deg,
-            rgba(8,35,72,.98),
-            rgba(10,26,52,.96),
-            rgba(18,54,91,.92)
-        );
+        background: linear-gradient(105deg, #082348, #10294c, #12365b);
         box-shadow: 0 12px 35px rgba(0,0,0,.22);
     }
 
@@ -111,29 +102,30 @@ st.markdown(
     }
 
     .hero-title {
-        font-size: clamp(1.7rem, 3vw, 2.55rem);
+        font-size: clamp(1.8rem, 3vw, 2.6rem);
         font-weight: 800;
-        margin: 8px 0;
+        margin: 10px 0;
         color: white;
     }
 
     .hero-sub {
         color: #c2d8f4;
         font-size: 1rem;
+        margin-bottom: 0;
     }
 
-    .section-heading {
-        font-size: 1.2rem;
+    .section-title {
+        font-size: 1.25rem;
         font-weight: 800;
         color: #f5f9ff;
-        margin-bottom: 15px;
+        margin-bottom: 8px;
     }
 
     .metric-card {
         background: linear-gradient(145deg, #183151, #0e1f39);
         border: 1px solid rgba(77,156,237,.30);
         border-radius: 15px;
-        padding: 15px;
+        padding: 16px;
         min-height: 90px;
         margin-bottom: 10px;
     }
@@ -150,6 +142,36 @@ st.markdown(
         margin-top: 7px;
     }
 
+    .result-failure {
+        background: linear-gradient(110deg, #461027, #23122b);
+        border: 1px solid #ff456b;
+        border-radius: 18px;
+        padding: 22px;
+        min-height: 150px;
+    }
+
+    .result-normal {
+        background: linear-gradient(110deg, #08413c, #0d2b36);
+        border: 1px solid #21d6a0;
+        border-radius: 18px;
+        padding: 22px;
+        min-height: 150px;
+    }
+
+    .result-title-red {
+        color: #ff6684;
+        font-size: 1.8rem;
+        font-weight: 800;
+        margin: 8px 0;
+    }
+
+    .result-title-green {
+        color: #37e2b0;
+        font-size: 1.8rem;
+        font-weight: 800;
+        margin: 8px 0;
+    }
+
     div[data-testid="stNumberInput"] input,
     div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
         background: #0b1930 !important;
@@ -164,64 +186,19 @@ st.markdown(
 
     div.stButton > button[kind="primary"] {
         width: 100%;
-        min-height: 3.25rem;
+        min-height: 3.2rem;
         border: 0;
         border-radius: 13px;
         color: white;
         font-weight: 800;
-        font-size: 1.05rem;
+        font-size: 1rem;
         background: linear-gradient(95deg, #0798f5, #245cf5, #8a35ed);
         box-shadow: 0 8px 24px rgba(18,116,246,.28);
     }
 
     div.stButton > button[kind="primary"]:hover {
         color: white;
-        transform: translateY(-1px);
-        box-shadow: 0 10px 30px rgba(26,139,255,.42);
-    }
-
-    .result-failure {
-        background: linear-gradient(110deg, #461027, #23122b);
-        border: 1px solid #ff456b;
-        border-radius: 18px;
-        padding: 22px;
-    }
-
-    .result-normal {
-        background: linear-gradient(110deg, #08413c, #0d2b36);
-        border: 1px solid #21d6a0;
-        border-radius: 18px;
-        padding: 22px;
-    }
-
-    .result-label {
-        color: #c4d2e6;
-        font-size: .86rem;
-        font-weight: 600;
-    }
-
-    .result-failure-title {
-        color: #ff5275;
-        font-size: 2rem;
-        font-weight: 800;
-        margin: 7px 0;
-    }
-
-    .result-normal-title {
-        color: #37e2b0;
-        font-size: 2rem;
-        font-weight: 800;
-        margin: 7px 0;
-    }
-
-    .small-note {
-        color: #a9bfdc;
-        font-size: .85rem;
-    }
-
-    [data-testid="stDataFrame"] {
-        border: 1px solid rgba(82,157,235,.25);
-        border-radius: 12px;
+        border: 1px solid #60c9ff;
     }
 
     hr {
@@ -234,24 +211,22 @@ st.markdown(
 
 
 # =========================================================
-# LOAD MODEL AND ARTIFACTS
+# LOAD MODEL
 # =========================================================
 
 @st.cache_resource
 def load_artifacts():
-
     model = joblib.load(MODEL_PATH)
     background = np.load(BACKGROUND_PATH)
 
-    with open(METADATA_PATH, encoding="utf-8") as f:
-        metadata = json.load(f)
+    with open(METADATA_PATH, encoding="utf-8") as file:
+        metadata = json.load(file)
 
     return model, background, metadata
 
 
 @st.cache_resource
 def load_explainer(_model, _background, feature_names):
-
     classifier = _model.named_steps["model"]
 
     return shap.Explainer(
@@ -263,31 +238,24 @@ def load_explainer(_model, _background, feature_names):
 
 
 try:
-
     model, background, metadata = load_artifacts()
 
 except Exception as exc:
-
     st.error(
         "The prediction model could not be loaded. "
         "Check the machine_failure_artifacts folder "
         "and requirements.txt."
     )
-
     st.caption(f"Technical detail: {type(exc).__name__}")
     st.stop()
 
 
-# Check model schema
+# Check the saved model schema
 
 trained_schema = list(model.feature_names_in_)
 
 if trained_schema != RAW_FEATURES or trained_schema != metadata["features"]:
-
-    st.error(
-        "Feature schema mismatch between the app and trained pipeline."
-    )
-
+    st.error("Feature schema mismatch between the app and trained model.")
     st.stop()
 
 
@@ -321,27 +289,16 @@ threshold = metadata.get("decision_threshold", 0.5)
 
 with st.sidebar:
 
-    st.markdown(
+    st.html(
         """
-        <div style="font-size:3.2rem;text-align:center">
-            🏭
+        <div style="text-align:center; padding:15px 0;">
+            <div style="font-size:3.5rem;">🏭</div>
+            <h2 style="color:white; margin-bottom:0;">Machine Failure</h2>
+            <h3 style="color:#28c7ff; margin-top:5px;">Prediction System</h3>
+            <p style="color:#a9bfdc;">Predict • Prevent • Maintain</p>
         </div>
-
-        <h2 style="color:white;text-align:center">
-            Machine Failure
-        </h2>
-
-        <h3 style="color:#28c7ff;text-align:center">
-            Prediction System
-        </h3>
-
-        <p style="text-align:center;color:#a9bfdc">
-            Predict • Prevent • Maintain
-        </p>
-
-        <hr>
-        """,
-        unsafe_allow_html=True,
+        <hr style="border-color:#294768;">
+        """
     )
 
     page = st.radio(
@@ -354,7 +311,7 @@ with st.sidebar:
         ],
     )
 
-    st.markdown(
+    st.html(
         """
         <div style="
             background:#1b3658;
@@ -363,47 +320,39 @@ with st.sidebar:
             padding:15px;
             margin-top:20px;
         ">
-            <b>🚀 About This Project</b>
-
-            <p style="font-size:.85rem;color:#c6d9f2">
-            An explainable machine-learning system
-            that estimates machine failure risk
-            using operating measurements.
+            <b style="color:white;">🚀 About This Project</b>
+            <p style="font-size:.85rem;color:#c6d9f2;">
+                An explainable machine-learning system that estimates
+                machine failure risk using operating measurements.
             </p>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
 
 # =========================================================
-# MAIN HEADER
+# HEADER
 # =========================================================
 
-st.markdown(
+st.html(
     """
     <div class="hero">
-
         <div class="hero-kicker">
             PREDICTIVE MAINTENANCE • INDUSTRIAL AI
         </div>
-
         <div class="hero-title">
             Machine Failure Prediction
         </div>
-
         <p class="hero-sub">
             Smart maintenance for a more reliable industry.
         </p>
-
     </div>
-    """,
-    unsafe_allow_html=True,
+    """
 )
 
 
 # =========================================================
-# INPUT VALIDATION
+# VALIDATION
 # =========================================================
 
 def validate(values):
@@ -413,48 +362,34 @@ def validate(values):
 
     missing = [
         FRIENDLY_NAMES[k]
-        for k, v in values.items()
-        if v is None or v == ""
+        for k, value in values.items()
+        if value is None or value == ""
     ]
 
     if missing:
-
-        errors.append(
-            "Please fill in: " + ", ".join(missing)
-        )
-
+        errors.append("Please fill in: " + ", ".join(missing) + ".")
         return errors, warnings
 
     if values["Type"] not in categories:
-
-        errors.append(
-            f"Unknown product type '{values['Type']}'."
-        )
+        errors.append("Please select a valid product type.")
 
     for col in UNITS:
-
         if not isinstance(values[col], (int, float, np.number)):
-
-            errors.append(
-                f"{FRIENDLY_NAMES[col]} must be a number."
-            )
+            errors.append(f"{FRIENDLY_NAMES[col]} must be a number.")
 
     if errors:
         return errors, warnings
 
     temp_diff = (
-        values["Process_temperature"]
-        - values["Air_temperature"]
+        values["Process_temperature"] - values["Air_temperature"]
     )
 
     if temp_diff <= 0:
-
         errors.append(
             "Process temperature must be higher than air temperature."
         )
 
     elif not temp_diff_range[0] <= temp_diff <= temp_diff_range[1]:
-
         warnings.append(
             f"Temperature difference {temp_diff:.1f} K is outside "
             f"the training range "
@@ -462,11 +397,9 @@ def validate(values):
         )
 
     for col, (low, high) in training_ranges.items():
-
         value = values[col]
 
         if not low <= value <= high:
-
             warnings.append(
                 f"{FRIENDLY_NAMES[col]} = {value:g} {UNITS[col]} "
                 f"is outside the training range "
@@ -483,7 +416,7 @@ def validate(values):
 if page == "Home":
 
     st.markdown(
-        '<div class="section-heading">⚙️ Machine Information</div>',
+        '<div class="section-title">⚙️ Machine Information</div>',
         unsafe_allow_html=True,
     )
 
@@ -491,10 +424,9 @@ if page == "Home":
         "Enter the current sensor readings to predict machine failure risk."
     )
 
-    col1, col2, col3 = st.columns(3, gap="medium")
+    col1, col2, col3 = st.columns(3)
 
     with col1:
-
         machine_type = st.selectbox(
             "📦 Product Type",
             categories,
@@ -512,7 +444,6 @@ if page == "Home":
         )
 
     with col2:
-
         process_temperature = st.number_input(
             "🌡️ Process Temperature (K)",
             min_value=305.7,
@@ -530,7 +461,6 @@ if page == "Home":
         )
 
     with col3:
-
         torque = st.number_input(
             "🔩 Torque (Nm)",
             min_value=3.8,
@@ -547,10 +477,10 @@ if page == "Home":
             step=1,
         )
 
-    st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
+    st.divider()
 
     predict = st.button(
-        "▶  Predict Machine Failure",
+        "🚀  Predict Machine Failure",
         type="primary",
         use_container_width=True,
     )
@@ -569,7 +499,6 @@ if page == "Home":
         errors, warnings = validate(values)
 
         if errors:
-
             for message in errors:
                 st.error(message)
 
@@ -580,19 +509,13 @@ if page == "Home":
             input_data = pd.DataFrame([values])[RAW_FEATURES]
 
             try:
-
                 risk_score = float(
                     model.predict_proba(input_data)[0, 1]
                 )
-
                 prediction = int(risk_score >= threshold)
 
             except Exception as exc:
-
-                st.error(
-                    "The model could not score these inputs."
-                )
-
+                st.error("The model could not score these inputs.")
                 st.caption(f"Technical detail: {type(exc).__name__}")
                 st.stop()
 
@@ -600,31 +523,19 @@ if page == "Home":
             shap_error = None
 
             try:
-
                 transformed = preprocess.transform(input_data)
-
                 shap_row = explainer(transformed).values[0]
 
-                for name, value in zip(
-                    transformed_names,
-                    shap_row,
-                ):
+                for name, value in zip(transformed_names, shap_row):
 
-                    key = (
-                        "Type"
-                        if name.startswith("Type_")
-                        else name
-                    )
-
+                    key = "Type" if name.startswith("Type_") else name
                     label = FRIENDLY_NAMES.get(key, key)
 
                     contributions[label] = (
-                        contributions.get(label, 0.0)
-                        + float(value)
+                        contributions.get(label, 0.0) + float(value)
                     )
 
             except Exception as exc:
-
                 shap_error = type(exc).__name__
 
             st.session_state["last_result"] = {
@@ -636,112 +547,66 @@ if page == "Home":
                 "shap_error": shap_error,
             }
 
-
-    # =====================================================
-    # PREDICTION RESULT
-    # =====================================================
+    # Display the last prediction
 
     result = st.session_state.get("last_result")
 
     if result:
 
         if result["warnings"]:
-
             st.warning(
-                "Some inputs are outside the data the model was trained on, "
-                "so this result is less reliable:\n\n- "
+                "Some inputs are outside the data the model was trained on. "
+                "This result may be less reliable:\n\n- "
                 + "\n- ".join(result["warnings"])
             )
 
-        failure = result["prediction"] == 1
-
-        left, middle, right = st.columns(
-            [1.1, 2.2, 1.25],
-            gap="medium",
+        st.markdown(
+            '<div class="section-title">📊 Prediction Result</div>',
+            unsafe_allow_html=True,
         )
 
-        with left:
+        failure = result["prediction"] == 1
+
+        result_col, score_col = st.columns([2, 1])
+
+        with result_col:
 
             if failure:
-
-                st.markdown(
-                    """
-                    <div class="result-failure" style="text-align:center">
-                        <div style="font-size:3rem">🚨</div>
-                        <b style="color:#ff6684">ALERT</b>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-
-            else:
-
-                st.markdown(
-                    """
-                    <div class="result-normal" style="text-align:center">
-                        <div style="font-size:3rem">🛡️</div>
-                        <b style="color:#38e0b0">NORMAL</b>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-
-        with middle:
-
-            if failure:
-
-                st.markdown(
+                st.html(
                     """
                     <div class="result-failure">
-
-                        <div class="result-label">
-                            PREDICTION RESULT
+                        <div style="font-size:2.5rem;">🚨</div>
+                        <div class="result-title-red">
+                            Machine Failure Warning
                         </div>
-
-                        <div class="result-failure-title">
-                            Machine Failure
-                        </div>
-
-                        <div style="color:#f6dce5">
-                            ⚠️ The model flags a likely failure
-                            for these conditions. Inspect the machine
+                        <p style="color:#f6dce5;">
+                            The model flags a likely failure for these
+                            operating conditions. Inspect the machine
                             and schedule maintenance.
-                        </div>
-
+                        </p>
                     </div>
-                    """,
-                    unsafe_allow_html=True,
+                    """
                 )
 
             else:
-
-                st.markdown(
+                st.html(
                     """
                     <div class="result-normal">
-
-                        <div class="result-label">
-                            PREDICTION RESULT
+                        <div style="font-size:2.5rem;">🛡️</div>
+                        <div class="result-title-green">
+                            No Failure Predicted
                         </div>
-
-                        <div class="result-normal-title">
-                            No Failure Flagged
-                        </div>
-
-                        <div style="color:#d8f7ee">
-                            ✓ The model does not flag a failure
-                            for these conditions.
-                        </div>
-
+                        <p style="color:#d8f7ee;">
+                            The model does not flag a failure
+                            for these operating conditions.
+                        </p>
                     </div>
-                    """,
-                    unsafe_allow_html=True,
+                    """
                 )
 
-        with right:
+        with score_col:
 
-            gauge_color = (
-                "#ff4d70" if failure else "#22d6a2"
-            )
+            score_color = "#ff5275" if failure else "#22d6a2"
 
             gauge = go.Figure(
                 go.Indicator(
@@ -749,17 +614,11 @@ if page == "Home":
                     value=result["risk_score"] * 100,
                     number={
                         "suffix": "%",
-                        "font": {
-                            "size": 30,
-                            "color": "#f4f8ff",
-                        },
+                        "font": {"size": 30, "color": "#f4f8ff"},
                     },
                     title={
-                        "text": "Risk Score",
-                        "font": {
-                            "size": 14,
-                            "color": "#c6d9f2",
-                        },
+                        "text": "Failure Risk Score",
+                        "font": {"size": 14, "color": "#c6d9f2"},
                     },
                     gauge={
                         "axis": {
@@ -767,8 +626,8 @@ if page == "Home":
                             "visible": False,
                         },
                         "bar": {
-                            "color": gauge_color,
-                            "thickness": .28,
+                            "color": score_color,
+                            "thickness": 0.3,
                         },
                         "bgcolor": "rgba(0,0,0,0)",
                         "borderwidth": 0,
@@ -783,10 +642,9 @@ if page == "Home":
             )
 
             gauge.update_layout(
-                height=155,
-                margin=dict(l=5, r=5, t=28, b=0),
+                height=180,
+                margin=dict(l=5, r=5, t=30, b=0),
                 paper_bgcolor="rgba(0,0,0,0)",
-                font_color="#f4f8ff",
             )
 
             st.plotly_chart(
@@ -797,25 +655,20 @@ if page == "Home":
 
         st.caption(
             f"Decision threshold: {threshold:.2f}. "
-            "This is a model risk score, not a calibrated probability "
-            "or a guarantee of actual machine condition."
+            "The risk score is not a calibrated probability or a guarantee "
+            "of the actual machine condition."
         )
 
-        # Machine summary
+        st.divider()
 
         st.markdown(
-            '<div class="section-heading">📊 Machine Parameters Summary</div>',
+            '<div class="section-title">📋 Machine Parameters Summary</div>',
             unsafe_allow_html=True,
         )
 
-        metric_cols = st.columns(3)
-
         summary_items = [
             ("Product Type", result["values"]["Type"]),
-            (
-                "Air Temperature",
-                f'{result["values"]["Air_temperature"]:.1f} K',
-            ),
+            ("Air Temperature", f'{result["values"]["Air_temperature"]:.1f} K'),
             (
                 "Process Temperature",
                 f'{result["values"]["Process_temperature"]:.1f} K',
@@ -824,51 +677,32 @@ if page == "Home":
                 "Rotational Speed",
                 f'{result["values"]["Rotational_speed"]} rpm',
             ),
-            (
-                "Torque",
-                f'{result["values"]["Torque"]:.1f} Nm',
-            ),
-            (
-                "Tool Wear",
-                f'{result["values"]["Tool_wear"]} min',
-            ),
+            ("Torque", f'{result["values"]["Torque"]:.1f} Nm'),
+            ("Tool Wear", f'{result["values"]["Tool_wear"]} min'),
         ]
 
-        for i, (label, value) in enumerate(summary_items):
+        metric_cols = st.columns(3)
 
-            with metric_cols[i % 3]:
-
-                st.markdown(
+        for index, (label, value) in enumerate(summary_items):
+            with metric_cols[index % 3]:
+                st.html(
                     f"""
                     <div class="metric-card">
                         <div class="metric-label">{label}</div>
                         <div class="metric-value">{value}</div>
                     </div>
-                    """,
-                    unsafe_allow_html=True,
+                    """
                 )
 
-        info_col1, info_col2 = st.columns(2)
-
-        with info_col1:
-
-            st.info(
-                "💡 Model Insights: Visit the SHAP Explanation page "
-                "to understand which measurements influenced this prediction."
-            )
-
-        with info_col2:
-
-            st.info(
-                "🛡️ Maintenance Note: Use this prediction to prioritise "
-                "inspection. Confirm machine condition with physical checks."
-            )
+        st.info(
+            "💡 Visit the SHAP Explanation page to understand "
+            "which measurements influenced this prediction."
+        )
 
     else:
-
         st.info(
-            "Choose a product type, enter the machine readings, "
-            "and select Predict Machine Failure."
+            "Select the machine type, enter the sensor readings, "
+            "and click Predict Machine Failure."
         )
 
 
@@ -879,7 +713,7 @@ if page == "Home":
 elif page == "About the Model":
 
     st.markdown(
-        '<div class="section-heading">🧠 About the Model</div>',
+        '<div class="section-title">🧠 About the Model</div>',
         unsafe_allow_html=True,
     )
 
@@ -887,55 +721,37 @@ elif page == "About the Model":
 
     st.markdown(
         f"""
-        <div class="metric-card">
+        **Selected Model:** {metadata['selected_model']}
 
-            <h3>{metadata['selected_model']}</h3>
+        **Model Version:** {metadata['selected_version']}
 
-            <p>Version: {metadata['selected_version']}</p>
-
-            <p>Dataset:
-            <b>UCI AI4I 2020 Predictive Maintenance</b></p>
-
-            <p class="small-note">
-            This dataset is synthetic. The system is a
-            decision-support prototype, not a safety guarantee.
-            </p>
-
-        </div>
-        """,
-        unsafe_allow_html=True,
+        **Dataset:** UCI AI4I 2020 Predictive Maintenance Dataset
+        """
     )
 
-    st.markdown("### Test Set Performance")
+    st.divider()
+
+    st.subheader("Test Set Performance")
 
     metric_cols = st.columns(4)
 
-    metric_values = [
+    values = [
         ("Recall", metrics["Recall"], True),
         ("Precision", metrics["Precision"], True),
-        ("F1", metrics["F1"], False),
+        ("F1 Score", metrics["F1"], False),
         ("PR-AUC", metrics["PR_AUC"], False),
     ]
 
-    for col, (label, value, percentage) in zip(
-        metric_cols,
-        metric_values,
-    ):
-
+    for col, (label, value, percentage) in zip(metric_cols, values):
         with col:
-
-            display_value = (
-                f"{value:.1%}"
-                if percentage
-                else f"{value:.3f}"
-            )
-
-            st.metric(label, display_value)
+            display = f"{value:.1%}" if percentage else f"{value:.3f}"
+            st.metric(label, display)
 
     st.info(
-        "Recall measures the share of real failures caught. "
-        "Precision measures the share of warnings that were real failures. "
-        "The displayed score is not claimed to be a calibrated probability."
+        "Recall measures the share of actual failures detected. "
+        "Precision measures the share of warnings that were actual failures. "
+        "The dataset is synthetic, so this model should support inspections, "
+        "not replace expert maintenance decisions."
     )
 
 
@@ -946,19 +762,18 @@ elif page == "About the Model":
 elif page == "Data Insights":
 
     st.markdown(
-        '<div class="section-heading">📈 Data & Training Ranges</div>',
+        '<div class="section-title">📈 Training Data Insights</div>',
         unsafe_allow_html=True,
     )
 
     st.write(
-        "These ranges come from the training metadata and help "
-        "identify inputs outside the model's observed data."
+        "The following ranges were recorded in the training data. "
+        "They help identify inputs that may be unfamiliar to the model."
     )
 
     rows = []
 
     for feature, limits in training_ranges.items():
-
         rows.append(
             {
                 "Measurement": FRIENDLY_NAMES.get(feature, feature),
@@ -974,16 +789,16 @@ elif page == "Data Insights":
         hide_index=True,
     )
 
-    st.markdown("### Temperature Difference")
+    st.subheader("Temperature Difference")
 
     st.metric(
-        "Training Range (Process − Air)",
+        "Observed Training Range",
         f"{temp_diff_range[0]:.2f} – {temp_diff_range[1]:.2f} K",
     )
 
     st.caption(
-        "Inputs outside these observed ranges may be less reliable "
-        "because the model has less or no training evidence for them."
+        "Temperature difference is calculated automatically as "
+        "Process Temperature minus Air Temperature."
     )
 
 
@@ -994,7 +809,7 @@ elif page == "Data Insights":
 elif page == "SHAP Explanation":
 
     st.markdown(
-        '<div class="section-heading">🔍 SHAP Explanation</div>',
+        '<div class="section-title">🔍 SHAP Explanation</div>',
         unsafe_allow_html=True,
     )
 
@@ -1004,31 +819,23 @@ elif page == "SHAP Explanation":
 
         st.info(
             "Run a prediction from the Home page first. "
-            "The individual SHAP explanation will appear here."
+            "The explanation will appear here."
         )
 
     elif result.get("shap_error"):
 
-        st.error(
-            "The SHAP explanation could not be computed "
-            "for the last prediction."
-        )
-
-        st.caption(
-            f"Technical detail: {result['shap_error']}"
-        )
+        st.error("The SHAP explanation could not be computed.")
+        st.caption(f"Technical detail: {result['shap_error']}")
 
     elif not result.get("contributions"):
 
-        st.info(
-            "No SHAP contributions are available for this prediction."
-        )
+        st.info("No SHAP contributions are available.")
 
     else:
 
         st.write(
-            "Each bar shows how a feature pushed the model score up "
-            "(red) or down (green) relative to the explainer background."
+            "SHAP values show how each feature influenced the model score. "
+            "Positive values push the score up; negative values push it down."
         )
 
         explanation_df = pd.DataFrame(
@@ -1078,10 +885,7 @@ elif page == "SHAP Explanation":
         )
 
         fig.update_layout(
-            title={
-                "text": "Feature Contributions to Failure Risk",
-                "x": .02,
-            },
+            title="Feature Contributions to Failure Risk",
             xaxis_title="SHAP value (change in model score)",
             template="plotly_dark",
             height=470,
@@ -1097,8 +901,6 @@ elif page == "SHAP Explanation":
             config={"displaylogo": False},
         )
 
-        # Summary of feature impacts
-
         ranked = explanation_df.sort_values(
             "SHAP Impact",
             ascending=False,
@@ -1112,27 +914,19 @@ elif page == "SHAP Explanation":
             ranked["SHAP Impact"] < -0.001
         ]["Feature"].tail(2).tolist()[::-1]
 
-        summary = []
-
         if up:
-
-            summary.append(
-                "**Raised the score most:** "
+            st.markdown(
+                "**Raised the model score most:** "
                 + ", ".join(up)
                 + "."
             )
 
         if down:
-
-            summary.append(
-                "**Lowered the score most:** "
+            st.markdown(
+                "**Lowered the model score most:** "
                 + ", ".join(down)
                 + "."
             )
-
-        if summary:
-
-            st.markdown(" ".join(summary))
 
         display_df = explanation_df.sort_values(
             "Absolute Impact",
@@ -1157,12 +951,24 @@ elif page == "SHAP Explanation":
 
         st.dataframe(
             display_df,
-            hide_index=True,
             use_container_width=True,
+            hide_index=True,
         )
 
         st.info(
-            "SHAP values explain how the model reached this score; "
-            "they do not prove that a measurement causes a failure. "
+            "SHAP explains how the model reached its score. "
+            "It does not prove that a measurement causes a failure. "
             "Engineered features are calculated automatically by the pipeline."
         )
+
+
+# =========================================================
+# FOOTER
+# =========================================================
+
+st.divider()
+
+st.caption(
+    "Machine Failure Prediction System | Explainable AI | "
+    "UCI AI4I 2020 Predictive Maintenance Dataset"
+)
