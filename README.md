@@ -2,7 +2,7 @@
 
 A machine learning classifier that warns when a milling machine is likely to fail, explains each warning with SHAP, and runs as a Streamlit web app.
 
-**Live app:** https://machine-failure-early-warning-h6tvauemsltdgdpdsd9tpq.streamlit.app/
+**Live app:**(https://machine-failure-prediction-system-e6fukufbvexzmqbtae4dq3.streamlit.app/)
 
 ---
 
