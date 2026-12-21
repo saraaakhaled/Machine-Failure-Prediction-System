@@ -802,15 +802,94 @@ elif page == "Data Insights":
     )
 
 
+
 # =========================================================
 # SHAP EXPLANATION
 # =========================================================
 
 elif page == "SHAP Explanation":
 
+    # SHAP page styling
     st.markdown(
-        '<div class="section-title">🔍 SHAP Explanation</div>',
+        """
+        <style>
+        .shap-hero {
+            background: linear-gradient(120deg, #102e50, #10213c);
+            border: 1px solid rgba(65, 180, 255, .35);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 22px;
+        }
+
+        .shap-kicker {
+            color: #43caff;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .shap-heading {
+            color: #ffffff;
+            font-size: 27px;
+            font-weight: 800;
+            margin: 8px 0;
+        }
+
+        .shap-description {
+            color: #bdd2ed;
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+
+        .shap-card {
+            background: linear-gradient(145deg, #142e4d, #0c1d35);
+            border: 1px solid rgba(74, 157, 225, .3);
+            border-radius: 16px;
+            padding: 20px;
+            margin: 12px 0;
+        }
+
+        .shap-card-title {
+            color: #48caff;
+            font-size: 17px;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .shap-note {
+            background: #102a47;
+            border-left: 4px solid #27a9f5;
+            border-radius: 10px;
+            padding: 15px;
+            color: #d7e9ff;
+            margin-top: 18px;
+        }
+
+        [data-testid="stDataFrame"] {
+            border: 1px solid #28527c;
+            border-radius: 13px;
+            overflow: hidden;
+        }
+        </style>
+        """,
         unsafe_allow_html=True,
+    )
+
+    st.html(
+        """
+        <div class="shap-hero">
+            <div class="shap-kicker">
+                EXPLAINABLE ARTIFICIAL INTELLIGENCE
+            </div>
+            <div class="shap-heading">
+                🔍 Understanding the Prediction
+            </div>
+            <p class="shap-description">
+                Discover which machine measurements influenced
+                the predicted failure risk and how they affected the model score.
+            </p>
+        </div>
+        """
     )
 
     result = st.session_state.get("last_result")
@@ -819,7 +898,7 @@ elif page == "SHAP Explanation":
 
         st.info(
             "Run a prediction from the Home page first. "
-            "The explanation will appear here."
+            "Your SHAP explanation will appear here."
         )
 
     elif result.get("shap_error"):
@@ -833,9 +912,18 @@ elif page == "SHAP Explanation":
 
     else:
 
-        st.write(
-            "SHAP values show how each feature influenced the model score. "
-            "Positive values push the score up; negative values push it down."
+        st.html(
+            """
+            <div class="shap-card">
+                <div class="shap-card-title">
+                    📊 Feature Contribution Analysis
+                </div>
+                <p style="color:#c2d8f2; margin:0;">
+                    Positive values increase the model's failure risk score.
+                    Negative values decrease it.
+                </p>
+            </div>
+            """
         )
 
         explanation_df = pd.DataFrame(
@@ -854,6 +942,7 @@ elif page == "SHAP Explanation":
             ascending=True,
         )
 
+        # SHAP bar chart
         fig = go.Figure(
             go.Bar(
                 x=explanation_df["SHAP Impact"],
@@ -863,7 +952,11 @@ elif page == "SHAP Explanation":
                     color=[
                         "#ff5575" if value > 0 else "#20c997"
                         for value in explanation_df["SHAP Impact"]
-                    ]
+                    ],
+                    line=dict(
+                        color="rgba(255,255,255,.18)",
+                        width=1,
+                    ),
                 ),
                 text=[
                     f"{value:+.4f}"
@@ -880,27 +973,51 @@ elif page == "SHAP Explanation":
 
         fig.add_vline(
             x=0,
-            line_width=1,
-            line_color="#8da6c5",
+            line_width=1.5,
+            line_color="#9bb9dc",
         )
 
         fig.update_layout(
-            title="Feature Contributions to Failure Risk",
-            xaxis_title="SHAP value (change in model score)",
+            title={
+                "text": "Feature Contributions to Failure Risk",
+                "font": {
+                    "color": "#48caff",
+                    "size": 20,
+                },
+                "x": 0.02,
+            },
+            xaxis_title="SHAP Impact (change in model score)",
+            xaxis=dict(
+                color="#dce8fa",
+                gridcolor="rgba(100,160,220,.15)",
+                zerolinecolor="#8da6c5",
+            ),
+            yaxis=dict(
+                color="#f4f8ff",
+                gridcolor="rgba(100,160,220,.10)",
+            ),
             template="plotly_dark",
             height=470,
-            margin=dict(l=20, r=80, t=70, b=50),
+            margin=dict(l=20, r=90, t=75, b=55),
             showlegend=False,
-            plot_bgcolor="rgba(0,0,0,0)",
-            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="#0b1930",
+            paper_bgcolor="#102846",
+            font=dict(
+                family="Inter, sans-serif",
+                color="#eaf4ff",
+            ),
         )
 
         st.plotly_chart(
             fig,
             use_container_width=True,
-            config={"displaylogo": False},
+            config={
+                "displayModeBar": False,
+                "displaylogo": False,
+            },
         )
 
+        # Plain-language interpretation
         ranked = explanation_df.sort_values(
             "SHAP Impact",
             ascending=False,
@@ -914,19 +1031,45 @@ elif page == "SHAP Explanation":
             ranked["SHAP Impact"] < -0.001
         ]["Feature"].tail(2).tolist()[::-1]
 
+        st.html(
+            """
+            <div class="shap-card">
+                <div class="shap-card-title">
+                    💡 Prediction Insights
+                </div>
+            """
+        )
+
         if up:
             st.markdown(
-                "**Raised the model score most:** "
+                "**🔴 Measurements increasing the model score:** "
                 + ", ".join(up)
-                + "."
             )
 
         if down:
             st.markdown(
-                "**Lowered the model score most:** "
+                "**🟢 Measurements decreasing the model score:** "
                 + ", ".join(down)
-                + "."
             )
+
+        if not up and not down:
+            st.write("No individual feature has a strong contribution.")
+
+        st.html("</div>")
+
+        # Feature impact table
+        st.html(
+            """
+            <div class="shap-card">
+                <div class="shap-card-title">
+                    📋 Feature Impact Details
+                </div>
+                <p style="color:#bdd2ed;">
+                    Detailed contribution of each machine measurement.
+                </p>
+            </div>
+            """
+        )
 
         display_df = explanation_df.sort_values(
             "Absolute Impact",
@@ -939,8 +1082,8 @@ elif page == "SHAP Explanation":
                 display_df["SHAP Impact"] < 0,
             ],
             [
-                "Increases model score",
-                "Decreases model score",
+                "Increases failure risk",
+                "Decreases failure risk",
             ],
             default="No impact",
         )
@@ -949,16 +1092,65 @@ elif page == "SHAP Explanation":
             "SHAP Impact"
         ].map(lambda value: f"{value:+.4f}")
 
+        # Styled table
+        styled_df = (
+            display_df.style
+            .map(
+                lambda value: (
+                    "color: #ff6684; font-weight: bold;"
+                    if value == "Increases failure risk"
+                    else "color: #37e2b0; font-weight: bold;"
+                    if value == "Decreases failure risk"
+                    else "color: #48caff; font-weight: bold;"
+                ),
+                subset=["Effect"],
+            )
+            .set_properties(
+                **{
+                    "background-color": "#102846",
+                    "color": "#eaf4ff",
+                    "border-color": "#28527c",
+                    "padding": "12px",
+                    "text-align": "left",
+                }
+            )
+            .set_table_styles(
+                [
+                    {
+                        "selector": "th",
+                        "props": [
+                            ("background-color", "#173b60"),
+                            ("color", "#48caff"),
+                            ("font-weight", "bold"),
+                            ("border-color", "#28527c"),
+                            ("padding", "13px"),
+                        ],
+                    },
+                    {
+                        "selector": "td",
+                        "props": [
+                            ("border-color", "#28527c"),
+                        ],
+                    },
+                ]
+            )
+        )
+
         st.dataframe(
-            display_df,
+            styled_df,
             use_container_width=True,
             hide_index=True,
         )
 
-        st.info(
-            "SHAP explains how the model reached its score. "
-            "It does not prove that a measurement causes a failure. "
-            "Engineered features are calculated automatically by the pipeline."
+        st.html(
+            """
+            <div class="shap-note">
+                <b>Important:</b> SHAP explains how the model reached
+                its score. It does not prove that a measurement causes
+                a machine failure. Engineered features are calculated
+                automatically by the prediction pipeline.
+            </div>
+            """
         )
 
 
