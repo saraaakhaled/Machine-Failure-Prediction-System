@@ -156,7 +156,7 @@ with col1:
 
 with col2:
     rotational_speed = st.number_input(
-        "Rotational Speed (rpm)", min_value=1168.0, max_value=4000, value=1500, step=10
+        "Rotational Speed (rpm)", min_value=1168, max_value=4000, value=1500, step=10
     )
     torque = st.number_input(
         "Torque (Nm)", min_value=3.8, max_value=100.0, value=40.0, step=0.5
