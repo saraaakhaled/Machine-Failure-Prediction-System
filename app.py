@@ -148,18 +148,18 @@ with col1:
         help="Product quality variant: L = low, M = medium, H = high.",
     )
     air_temperature = st.number_input(
-        "Air Temperature (K)", min_value=250.0, max_value=350.0, value=300.0, step=0.1
+        "Air Temperature (K)", min_value=295.3, max_value=350.0, value=300.0, step=0.1
     )
     process_temperature = st.number_input(
-        "Process Temperature (K)", min_value=250.0, max_value=400.0, value=310.0, step=0.1
+        "Process Temperature (K)", min_value=305.7, max_value=400.0, value=310.0, step=0.1
     )
 
 with col2:
     rotational_speed = st.number_input(
-        "Rotational Speed (rpm)", min_value=500, max_value=4000, value=1500, step=10
+        "Rotational Speed (rpm)", min_value=1168.0, max_value=4000, value=1500, step=10
     )
     torque = st.number_input(
-        "Torque (Nm)", min_value=0.0, max_value=100.0, value=40.0, step=0.5
+        "Torque (Nm)", min_value=3.8, max_value=100.0, value=40.0, step=0.5
     )
     tool_wear = st.number_input(
         "Tool Wear (min)", min_value=0, max_value=300, value=100, step=1
